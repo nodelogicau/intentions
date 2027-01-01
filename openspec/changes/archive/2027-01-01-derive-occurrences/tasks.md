@@ -30,5 +30,5 @@
 - [x] 5.1 Commit and open a pull request
 - [x] 5.2 Open an issue on intentions-cli: derivation, occurrence addresses, materialise-on-write, no writes from `resolve`, `migrate` to 0.3 with opt-in pruning, and the skill text
 - [x] 5.3 Open an issue on intentions-bench for its uses of `generate`; memory-workers has none, and its upgrade order is noted on the intentions-cli issue
-- [ ] 5.4 Land `month-directories` before any implementation writes the version string
-- [ ] 5.5 Archive with sync
+- [x] 5.4 Hand over to `month-directories`, applied next, which lands before any implementation writes the version string (noted on the intentions-cli issue)
+- [x] 5.5 Archive with sync
