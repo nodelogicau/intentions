@@ -18,4 +18,4 @@
 - [x] 3.1 Commit and open a pull request
 - [x] 3.2 Add the layout to the intentions-cli issue for 0.3: path function, loader, `index`, `migrate`, `validate`
 - [x] 3.3 Check intentions-bench and memory-workers for code that builds or globs object paths: the intentions-bench scorer and fake server do, noted on its 0.3 issue; memory-workers does not
-- [ ] 3.4 Archive with sync, after `derive-occurrences`
+- [x] 3.4 Archive with sync, after `derive-occurrences`
