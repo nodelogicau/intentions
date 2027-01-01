@@ -1,18 +1,18 @@
-format: intentions/0.2
+format: intentions/0.3
 entries:
   - id: avl_01a0b732-56af-77f7-a52f-eb704e6b88de
     type: availability
     subject: https://example.com/people/ada
-    path: availability/avl_01a0b732-56af-77f7-a52f-eb704e6b88de.yaml
+    path: availability/2026-09/avl_01a0b732-56af-77f7-a52f-eb704e6b88de.yaml
     version: sha256:14238e050968024ca7b95846ea82e9e96a7619e47c0e89677ee17938b77feb8c
   - id: avl_01a0b732-56bb-7566-94a8-8bd078f062b2
     type: availability
     subject: https://example.com/people/ada
-    path: availability/avl_01a0b732-56bb-7566-94a8-8bd078f062b2.yaml
+    path: availability/2026-09/avl_01a0b732-56bb-7566-94a8-8bd078f062b2.yaml
     version: sha256:813f31e5d55c073b078d3ddc9f7e409ed4f0b66db53e235a65fbefaf9317043f
   - id: cmt_01a0b732-572b-70af-a702-9687a8d7ca6b
     type: commitment
-    path: commitments/cmt_01a0b732-572b-70af-a702-9687a8d7ca6b.yaml
+    path: commitments/2026-09/cmt_01a0b732-572b-70af-a702-9687a8d7ca6b.yaml
     version: sha256:dca8bd11b68bd76f0a0b857cc3135dd6440ac0ccd6cc644e7c06e2649708caca
     refs:
       - int_01a0b732-5709-70e2-adcd-c4454fbd12b4
@@ -20,33 +20,33 @@ entries:
   - id: int_01a0b732-56c6-7bfe-8e36-fdf5458a6086
     type: intention
     subject: https://example.com/people/ada
-    path: intentions/int_01a0b732-56c6-7bfe-8e36-fdf5458a6086.yaml
+    path: intentions/2026-09/int_01a0b732-56c6-7bfe-8e36-fdf5458a6086.yaml
     version: sha256:c397c386543e45ff2bbd198e769661b8afc4f48c7538db5182075dcb8428d9f2
   - id: int_01a0b732-56f2-7e9a-98b8-00fef9e1d92d
     type: intention
     subject: https://example.com/people/ada
-    path: intentions/int_01a0b732-56f2-7e9a-98b8-00fef9e1d92d.yaml
+    path: intentions/2026-09/int_01a0b732-56f2-7e9a-98b8-00fef9e1d92d.yaml
     version: sha256:b2c7ef1c6dc644ec4766568a2c9ceaaabe43db53a6c033c28e919ae63e6eb2f0
     refs:
       - int_01a0b732-56c6-7bfe-8e36-fdf5458a6086
   - id: int_01a0b732-5709-70e2-adcd-c4454fbd12b4
     type: intention
     subject: https://example.com/people/ada
-    path: intentions/int_01a0b732-5709-70e2-adcd-c4454fbd12b4.yaml
+    path: intentions/2026-09/int_01a0b732-5709-70e2-adcd-c4454fbd12b4.yaml
     version: sha256:f21ae27d9b51916a438021227e78348e00dc9583e94b8067aafe47bed724ab62
     refs:
       - int_01a0b732-56c6-7bfe-8e36-fdf5458a6086
   - id: int_01a0b732-5759-7217-b9ad-9268865c63d2
     type: intention
     subject: https://example.com/people/ada
-    path: intentions/int_01a0b732-5759-7217-b9ad-9268865c63d2.yaml
+    path: intentions/2026-09/int_01a0b732-5759-7217-b9ad-9268865c63d2.yaml
     version: sha256:ac8799202f23f39a2a04295e44b49ef63840a609c3eec3b652af5d81196c11e2
     refs:
       - int_01a0b732-56c6-7bfe-8e36-fdf5458a6086
       - int_01a0b732-56f2-7e9a-98b8-00fef9e1d92d
   - id: res_01a0b732-571f-70bf-8688-04a4bb52f59c
     type: resolution
-    path: resolutions/res_01a0b732-571f-70bf-8688-04a4bb52f59c.yaml
+    path: resolutions/2026-09/res_01a0b732-571f-70bf-8688-04a4bb52f59c.yaml
     version: sha256:fe6a591a63423ddfb3582d431d311e425c0d6a090a6b034e4a8c70f5030ed680
     refs:
       - int_01a0b732-5709-70e2-adcd-c4454fbd12b4

@@ -34,7 +34,7 @@ to the apex once the custom domain is set).
 ## The example workspace
 
 `example/` is a real workspace, first written by intentions-cli 0.11.0 with the
-clock fixed at `2026-09-19T09:00:00Z` and since migrated to `intentions/0.2`.
+clock fixed at `2026-09-19T09:00:00Z` and since migrated to `intentions/0.3`.
 It holds one person's supply for the week of 21 September 2026 (Tuesday and
 Thursday mornings kept for deep work, weekday afternoons for anything), a
 terminus, an intention to send the board pack the following week, a weekly one-
@@ -85,8 +85,11 @@ rewritten. Nothing a person wrote moved, no acknowledgement lapsed, and no
 candidate changed: `resolve` on every intention produced identical output
 before and after.
 
-It stays at `intentions/0.2` until intentions-cli can migrate it. It holds no
-recurring intention, so `intentions/0.3` changes nothing in it but `format`.
+It was then migrated to `intentions/0.3` with intentions-cli 0.22.0: each file
+moved to a directory for the month of its id, and `format` and the index were
+rewritten. It holds no recurring intention, so there was nothing to prune. Every
+object file is byte-identical, and `resolve`, `check` and `unresolved` produced
+identical output before and after.
 
 ## Regenerating the proof figure
 

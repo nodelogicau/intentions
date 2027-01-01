@@ -1835,7 +1835,7 @@ serves graph and its roles, the WINDOW anchor forms and their admitted
 vocabularies, the resolution ranking and the flag kinds are believed settled
 and are backed by a reasoning chain in a companion knowledge workspace. A
 first implementation, [intentions-cli](https://github.com/nodelogicau/intentions-cli)
-(now v0.21.0), has been written from this text and has raised thirty-three
+(now v0.22.0), has been written from this text and has raised thirty-three
 issues where it was ambiguous or silent, recorded in its
 [SPEC-FEEDBACK.md](https://github.com/nodelogicau/intentions-cli/blob/main/SPEC-FEEDBACK.md).
 Thirty-one are settled in the text as it now stands, five of them
@@ -1879,7 +1879,7 @@ must have a start. And objects are filed by month, so a script that lists
 `intentions/*.yaml` finds nothing. No projection changes. A 0.2 reader refuses
 a 0.3 workspace, as it must: its next resolution would write every occurrence
 back to disk. So every reader of a shared workspace must be upgraded before
-anyone migrates it. No implementation reads 0.3 yet.
+anyone migrates it. intentions-cli reads and writes 0.3 from v0.22.0.
 
 The text now says it stands alone (see [Conformance](#conformance)). This
 changes no file and no behaviour: `reference` was never resolved, and every
@@ -1935,10 +1935,8 @@ named after the verb. The names are a reference, not a requirement. An
 implementation MAY expose its operations under other names; one that exposes
 a name listed here SHALL keep that tool's semantics and accept its parameters
 as stated, so that skills and prompts transfer. The set is what
-[intentions-cli](https://github.com/nodelogicau/intentions-cli) v0.11.0
-exposes over MCP, verified against the binary rather than its documentation,
-except `occurrences`, occurrence addresses and `prune`, which 0.3 adds and no
-implementation exposes yet.
+[intentions-cli](https://github.com/nodelogicau/intentions-cli) v0.22.0
+exposes over MCP, verified against the binary rather than its documentation.
 
 Parameters are typed after this specification's own structures. A `window` is
 `{calendar, clock, relative: {target, relation, gap: {min, max}}}` with every
