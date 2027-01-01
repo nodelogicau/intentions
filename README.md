@@ -149,11 +149,12 @@ canonical UUID version 7 ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)):
 | `cmt_` | commitment |
 | `res_` | resolution record |
 
-Embedded records (acknowledgement, retirement) and embedded values carry no id.
-UUIDv7 is time-ordered, so a directory listing is a chronological log.
-Implementations MUST mint with a monotonic counter so that ids created within
-the same millisecond still sort in creation order. Ids are immutable and remain
-resolvable for the life of the workspace, including after retirement.
+Embedded records (acknowledgement, retirement) and embedded values carry no
+id. UUIDv7 is time-ordered, so a listing of a month's directory is a
+chronological log. Implementations MUST mint with a monotonic counter so that
+ids created within the same millisecond still sort in creation order. Ids are
+immutable and remain resolvable for the life of the workspace, including after
+retirement.
 
 ### Field order
 
@@ -871,7 +872,7 @@ operation produces a ranked candidate set; the record is written only when
 someone chooses.
 
 ```yaml
-# resolutions/res_01a06d14-7e2c-7b19-a0d3-5c8f2e4a6b91.yaml
+# resolutions/2026-09/res_01a06d14-7e2c-7b19-a0d3-5c8f2e4a6b91.yaml
 id: res_01a06d14-7e2c-7b19-a0d3-5c8f2e4a6b91
 version: sha256:e4a2…917c
 intention: int_01a06d10-4c2e-7a91-b3f0-2d8e1a7c5b44
@@ -1529,12 +1530,20 @@ unserved under the 0.2 rule, naming them, so the walk up to termini happens
 before the refusal applies.
 
 **From 0.2 to 0.3.** This too is only by `migrate`, the person's act. Until
-then a 0.3 reader applies the 0.2 rules for generating instances and for the
-cadence seed. A 0.1 workspace meets the conditions above first, and an
-implementation may do both in one act. Migration rewrites `format` and
-regenerates the index, and by default changes nothing else. It is refused
-while any unretired recurring intention has a window open at the start, naming
-each; the fix is a start date.
+then a 0.3 reader applies the 0.2 rules for file layout, for generating
+instances and for the cadence seed. A 0.1 workspace meets the conditions above
+first, and an implementation may do both in one act. Migration moves each
+object's file to the path its id derives (see [File Layout](#file-layout))
+with its content unchanged, rewrites `format` and regenerates the index, and
+by default changes nothing else. It is refused, writing nothing, while any
+unretired recurring intention has a window open at the start, where the fix is
+a start date, while any id yields no month, or while a target path holds a
+file with different content, naming each.
+
+Merge or close open branches first. A branch cut before migration adds files
+at the old paths when it is merged later. Running `migrate` again on the 0.3
+workspace moves them and regenerates the index, and does nothing where no file
+is misplaced.
 
 A 0.2 workspace may hold many instances that say nothing beyond their rule.
 When the person asks for it, and only then, migration also deletes them. An
@@ -1542,9 +1551,9 @@ instance qualifies when it is unretired, has no `placement`, `external` or
 acknowledgement, no other object refers to it, its unretired recurring
 intention still yields its `occurrence`, and every field other than `id`,
 `version`, `source` and `timestamp` equals the occurrence's. Migration lists
-them before deleting, says when the workspace is not under version control,
-and reports how many instances it kept. No other operation deletes an object's
-file.
+them before deleting, deletes before it moves files, says when the workspace
+is not under version control, and reports how many instances it kept. No other
+operation deletes an object's file.
 
 ---
 
@@ -1556,29 +1565,56 @@ file.
 /.intentions                   optional pointer, when tools start elsewhere
 
 /desires/
-  des_01a06d0e-2b1c-7f4a-9e6d-3c5a7b9d1e2f.yaml
+  2026-09/
+    des_01a06d0e-2b1c-7f4a-9e6d-3c5a7b9d1e2f.yaml
 
 /intentions/
-  int_01a06d10-4c2e-7a91-b3f0-2d8e1a7c5b44.yaml
+  2026-09/
+    int_01a06d10-4c2e-7a91-b3f0-2d8e1a7c5b44.yaml
 
 /availability/
-  avl_01a06d12-9b7e-7c03-a5d1-6e2f4a8b0c77.yaml
+  2026-09/
+    avl_01a06d12-9b7e-7c03-a5d1-6e2f4a8b0c77.yaml
 
 /commitments/
-  cmt_01a06d15-3f8a-7d61-8c2b-9a4e6f1d3b05.yaml
+  2026-09/
+    cmt_01a06d15-3f8a-7d61-8c2b-9a4e6f1d3b05.yaml
 
 /resolutions/
-  res_01a06d14-7e2c-7b19-a0d3-5c8f2e4a6b91.yaml
+  2026-09/
+    res_01a06d14-7e2c-7b19-a0d3-5c8f2e4a6b91.yaml
 
 /index.yaml                    derived cache — see below
 ```
 
-One object per file, in a directory named for its type. Objects are mutable
-files edited in place: a window narrowing from `2026-09` to a concrete
-placement is the same intention becoming definite, not a new one. History is
-git's. Retirement appends, and nothing is deleted, with one exception: instances
-that say nothing beyond their rule, on request, when migrating to 0.3 (see
-Migration).
+One object per file, in a directory named for its type and, within it, for the
+month its id was minted in: the calendar month, in UTC, of the instant in the
+first 48 bits of the id's UUIDv7. The rule is the same for every type, and a
+path comes from the id and nothing else. An edit never moves a file, and a
+change of `resolver.timezone` moves none. It also means that an intention
+written on the morning of 1 January in Melbourne is filed under December.
+
+No month is ever closed. An object minted in September may be edited or
+retired in January, and a late merge may add a file to an old month. (DKF,
+which files its objects the same way, seals old months and indexes each
+separately. It can because its objects hardly change once written.)
+
+That is the `intentions/0.3` layout. Under `intentions/0.1` and
+`intentions/0.2` the same files sit directly in their type directory. A reader
+chooses the layout by the declared `format`, never by looking at the
+directories.
+
+A file under a type directory but not at the path its id derives, usually left
+by a branch cut before migration, is an error that `migrate` fixes. Readers
+still read it: ignoring a placement would offer its hour to something else.
+Where one id has files at two paths, validation names both, and readers use
+the one at the derived path, or refuse to read the workspace where neither is.
+
+Objects are mutable files edited in place: a window narrowing from `2026-09`
+to a concrete placement is the same intention becoming definite, not a new
+one. History is git's. Retirement appends, and nothing is deleted, with one
+exception: instances that say nothing beyond their rule, on request, when
+migrating to 0.3 (see Migration).
 
 ### `intentions.yaml`
 
@@ -1649,7 +1685,9 @@ reports the drift as a warning.
 
 ### Validation
 
-`validate` checks the whole workspace and exits non-zero on any error: dangling
+`validate` checks the whole workspace and exits non-zero on any error: an id
+that is not a UUIDv7, under `intentions/0.3` a file not at the path its id
+derives, naming that path and `migrate`, one id with files at two paths, dangling
 references, unknown `serves` roles, cycles, unparseable EDTF or ISO 8601
 values, unknown retirement kinds, `superseded` without `superseded_by`,
 duplicate active instances for one occurrence, an intention or availability
@@ -1830,13 +1868,14 @@ predates a terminus superseded by several expects a single id in
 `superseded_by` and may reject the list or misread it, so every reader of a
 shared workspace must be upgraded before anyone splits a terminus.
 
-0.3 breaks workspaces in two ways. An occurrence has no file until someone
+0.3 breaks workspaces in three ways. An occurrence has no file until someone
 acts on it, so `generate` is refused, and anything that counted or read
-instance files finds only the ones that say something. And a recurring
-intention must have a start. No projection changes. A 0.2 reader refuses a 0.3
-workspace, as it must: its next resolution would write every occurrence back
-to disk. So every reader of a shared workspace must be upgraded before anyone
-migrates it. No implementation reads 0.3 yet.
+instance files finds only the ones that say something. A recurring intention
+must have a start. And objects are filed by month, so a script that lists
+`intentions/*.yaml` finds nothing. No projection changes. A 0.2 reader refuses
+a 0.3 workspace, as it must: its next resolution would write every occurrence
+back to disk. So every reader of a shared workspace must be upgraded before
+anyone migrates it. No implementation reads 0.3 yet.
 
 The text now says it stands alone (see [Conformance](#conformance)). This
 changes no file and no behaviour: `reference` was never resolved, and every
@@ -1982,7 +2021,7 @@ never written to a file.
 | `bounds` | `id?`, `calendar?`, `clock?`, `hemisphere?`, `now?`, `timezone?` | Clock-time bounds of a window; writes nothing. |
 | `validate` | — | Check the whole workspace. |
 | `workspace_status` | — | Where the server is bound and what the workspace holds. |
-| `migrate` | `prune?` | Move a workspace to 0.3. From 0.1: rewrite shapes and names, recompute versions, carry acknowledgements across, refuse while any intention is unserved. From 0.2: refuse while a recurring intention has no start; with `prune`, delete instances that say nothing beyond their rule. |
+| `migrate` | `prune?` | Move a workspace to 0.3. From 0.1: rewrite shapes and names, recompute versions, carry acknowledgements across, refuse while any intention is unserved. From 0.2: move files into month directories, refuse while a recurring intention has no start; with `prune`, delete instances that say nothing beyond their rule. On a 0.3 workspace: move misplaced files. |
 
 Eight of these carry the format's rules into a tool call, and an
 implementation that exposes their names SHALL keep them:
