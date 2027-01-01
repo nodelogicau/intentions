@@ -456,6 +456,22 @@ in a record outside this format, since a terminus stays a sink. An early, uncert
 taken up to find out whether it is one's own, is an ordinary terminus, refined
 in the same way.
 
+Not everything that is never finished is a terminus. A garden is never
+finished either, but a person may keep it alive for something else, such as
+*appreciating nature*. That is upkeep, and what it is for is the terminus. Two
+questions tell them apart: could it ever be done, and what is it for? When a
+person says they want to keep something up and has not said why, a harness
+should record it as a desire and ask, and should not draft a terminus from it
+before they answer. Their answer decides: someone who gardens for its own sake
+has named a terminus, and where they cannot say, the desire stands. Other
+wants need no such question. Once the person has committed to the upkeep and
+its terminus is firm, it is an intention serving the terminus
+`for-the-sake-of`, and what is done for it serves it `in-order-to`: water the
+plants, in order to keep the garden alive, for the sake of appreciating
+nature. Upkeep already filed as a terminus is superseded by what it is for,
+as above, and may be written again as an intention. Validation reports none
+of this.
+
 **Recurring intentions and occurrences.** An intention with a `cadence` is a
 recurring intention. Its window carries a calendar anchor with a start, and
 the cadence expands within it. Each granule the rule yields is an
@@ -1316,7 +1332,10 @@ an operation on any object: a dry resolution of every unplaced intention, and
 every occurrence in view, that could take one, reporting whether it is ready, blocked on a relational target,
 without candidates, incomplete, or unresolvable. The reference tool set names
 it `unresolved`. It is the inventory of what the person is still carrying
-without a plan, and a session that shrinks it has done the format's work.
+without a plan, and a session that shrinks it has done the format's work. An
+intention that only holds others together, such as keeping the garden alive,
+is not on it: it has neither duration nor window, and the plan is in what
+serves it.
 
 ### Composition by reference
 
@@ -1667,8 +1686,8 @@ tags won when two overlapped, what the workspace is for. It has no schema and
 validation does not read it. It is the natural home for the terminus
 convention: a **Termini** heading saying that a terminus is titled as a
 practice the person chooses to keep doing, not as who they are and not as a
-task, and that the test is whether it could ever be done, so that a harness
-reads it before it drafts one.
+task, and that the tests are whether it could ever be done and whether it is
+for something further, so that a harness reads it before it drafts one.
 The activity vocabulary itself is not fixed by this specification: terms are
 lowercase kebab-case, matched by exact equality, never rejected for being
 unknown, and reported at info level when only one object uses them.
@@ -1774,7 +1793,9 @@ calls bad faith: a person is what they make of themselves, and can always
 choose again. The format already treats a terminus that way. It is inert until
 the person firms it by their own act, no one else can firm it, and
 supersession and splitting are how it is chosen again; the wording says what
-the machinery does. An intention read at the level of what it is for resists
+the machinery does. Nor is upkeep a terminus where it is for something
+further: what it is for is the practice, and only the person can say so. An
+intention read at the level of what it is for resists
 reconsideration better than one read at the level of how it is done, and the
 chain up to a terminus is the instrument of that reading. Validation never
 rejects a terminus for its wording.
@@ -2055,14 +2076,19 @@ implementation that exposes their names SHALL keep them:
   nothing infers a status: the tool records what the person said.
 - **`unresolved` lists what still awaits a placement, and why.** Every
   unretired, unplaced intention that could take a placement, neither a
-  terminus, a recurring intention, nor a dormant instance of a habit, and
+  terminus, a recurring intention, a dormant instance of a habit, nor an
+  intention that only holds others together, and
   under `intentions/0.3` every occurrence in view, by its address, each with a
   status from a dry resolution:
   `ready` with the candidate count and best rank, `blocked` on a relational
   target without a placement, `no_candidates` with the resolver's reason,
   `incomplete` when duration or window is missing, or `unresolvable`. It is
   the inventory of intentions still carried without a plan, and it writes
-  nothing.
+  nothing. An intention only holds others together when it has neither
+  duration nor window and an unretired intention, recurring or not, serves it
+  `in-order-to`, directly or through an end that it superseded. It is listed
+  as `incomplete` again when nothing serves it or when it gains one of the
+  two fields. One in a `serves` cycle is always listed.
 - **`desire_adopt` writes the intention first.** It creates the tentative
   intention from the desire and the supplied duration and window, then
   appends the desire's `adopted` retirement naming it, returns both ids, and
