@@ -13,6 +13,6 @@
 ## 3. Close out
 
 - [x] 3.1 Commit and open a pull request that closes #56
-- [ ] 3.2 Open an intentions-cli issue: `unresolved`, the skill and server instructions, and the generated **Termini** text
-- [ ] 3.3 Open an intentions-bench issue: drop the README's note that `rung/upkeep` goes further than the specification
-- [ ] 3.4 Archive with sync
+- [x] 3.2 Open an intentions-cli issue: `unresolved`, the skill and server instructions, and the generated **Termini** text
+- [x] 3.3 Open an intentions-bench issue: drop the README's note that `rung/upkeep` goes further than the specification
+- [x] 3.4 Archive with sync
