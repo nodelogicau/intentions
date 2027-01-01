@@ -1835,11 +1835,12 @@ serves graph and its roles, the WINDOW anchor forms and their admitted
 vocabularies, the resolution ranking and the flag kinds are believed settled
 and are backed by a reasoning chain in a companion knowledge workspace. A
 first implementation, [intentions-cli](https://github.com/nodelogicau/intentions-cli)
-(now v0.16.0), has been written from this text and has raised twenty-five
+(now v0.21.0), has been written from this text and has raised thirty-two
 issues where it was ambiguous or silent, recorded in its
 [SPEC-FEEDBACK.md](https://github.com/nodelogicau/intentions-cli/blob/main/SPEC-FEEDBACK.md).
-All twenty-five are settled in the text as it now stands, five of them
-differently from what the implementation chose. 0.2 breaks files in four
+Thirty-one are settled in the text as it now stands, five of them
+differently from what the implementation chose; the last, on re-importing one
+occurrence of a recurring event, is open. 0.2 breaks files in four
 ways, each deferred to it by the text: a commitment's `origin` is a plain
 value with a sibling `resolution`; availability's `duration` is `capacity`
 and its `conditional` is `activities`; and an intention that reaches no firm
@@ -1908,8 +1909,6 @@ Deferred from this version, deliberately:
   place rides on capacity.
 - **The policy condition grammar.** `auto_select` and `auto_firm` admit
   `max_duration` and `stability`; further terms await a use.
-- **v0.1.** Its condition, a second reader implementing from this text, is
-  met. Declaring it is a deliberate act still to come.
 
 [`intentions-bench`](https://github.com/nodelogicau/intentions-bench) measures
 any implementation as a system with an agent on scripted scenarios: whether a
