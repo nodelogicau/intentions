@@ -1,6 +1,6 @@
 ## 1. Declare v0.2
 
-- [ ] 1.1 With the maintainer's go-ahead, tag `v0.2` at the last commit before the 0.3 text and push the tag
+- [x] 1.1 With the maintainer's go-ahead, tag `v0.2` at the last commit before the 0.3 text and push the tag
 
 ## 2. Specs
 
