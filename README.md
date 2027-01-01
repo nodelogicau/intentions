@@ -63,8 +63,9 @@ The format replaces the slot with a triad: a **DURATION** (how long), a
 that way however early a slot is taken), and an **INTENTION** (what this is
 for, as a graph of in-order-to references that terminates in a standing
 practice the person chooses to keep up). Recurrence lives on the
-intention, not the window: a weekly one-to-one is a recurring intention that
-generates fresh instances, each its own object with its own life.
+intention, not the window: a weekly one-to-one is a recurring intention whose
+occurrences are computed from its rule, and an occurrence becomes an object
+with its own life when someone acts on it.
 
 **AVAILABILITY** is the supply side: a standing statement that some particular,
 a person or a room or a piece of equipment, has capacity of a kind within a
@@ -347,7 +348,7 @@ Fields, in canonical order:
 | `serves` | yes | Outbound references, possibly empty: `{id, role}` with role `in-order-to`, `for-the-sake-of`, or `instance-of`. |
 | `cadence` | no | An RRULE. Makes this a recurring intention; the window must then carry a calendar anchor. |
 | `habit` | no | On recurring intentions only: `true` when the person holds it as habit. Default `false`, omitted. |
-| `occurrence` | no | On generated instances only: the EDTF granule the cadence produced. |
+| `occurrence` | no | On instances only: the EDTF granule the cadence produced. It is the key an instance stands in for, and stays as it is when the window moves. |
 | `placement` | no | A PLACEMENT, written only by resolution. |
 | `external` | no | `{system: icalendar or jscalendar, uid}`. On a placed intention with no `parties` only: the link to the busy hold written for its placement (see Calendar hold). |
 | `preference` | no | `earliest`, `latest`, `adjacent`, or `spread`. |
@@ -373,18 +374,18 @@ it: every intention firmed under it is in error until the person re-firms it
 by their own act or sets it tentative. A harness may draft; it may not resolve
 on the person's behalf.
 
-**The serves graph.** `in-order-to` links an intention to another it is a means
-to. `for-the-sake-of` links an intention to its terminus: an intention with
-no window, no duration, and no outbound references, such as *following
+**The serves graph.** `in-order-to` links an intention to another it is a
+means to. `for-the-sake-of` links an intention to its terminus: an intention
+with no window, no duration, and no outbound references, such as *following
 through*, which may carry an informal `reference` to a record of what the
-person holds about what they keep doing. Where this text says *standing intention*
-it means a terminus, never a recurring one. `instance-of` links a generated
-instance to the recurring intention that produced it. The graph is directed and
-acyclic but not a tree: an intention may serve several ends and several may
-converge on one. Only these three roles are admitted; temporal relations
-belong to WINDOW, never to `serves`. A desire takes part in the graph only at
-its top: it may serve a terminus `for-the-sake-of`, tentative or firm, and is
-not grounded by it.
+person holds about what they keep doing. Where this text says *standing
+intention* it means a terminus, never a recurring one. `instance-of` links an
+instance to the recurring intention it is an occurrence of. The graph is
+directed and acyclic but not a tree: an intention may serve several ends and
+several may converge on one. Only these three roles are admitted; temporal
+relations belong to WINDOW, never to `serves`. A desire takes part in the
+graph only at its top: it may serve a terminus `for-the-sake-of`, tentative or
+firm, and is not grounded by it.
 
 Every intention that is not a terminus reaches a firm terminus of its own
 subject through that graph, by any path of the three roles. Reachability is
@@ -395,7 +396,7 @@ is an instance of. A terminus grounds an intention: it is what the intention
 is ultimately about, and an intention with none is a duration floating free.
 Under `intentions/0.1` an unserved intention is a validation warning that
 names the fix, and a write that would leave the intention it writes unserved
-is accepted and reports it. Under `intentions/0.2` both are refused.
+is accepted and reports it. From `intentions/0.2` on both are refused.
 (Informative: this is the role a particular plays for a DKF claim, which DKF
 likewise refuses without one.) The refusal covers only the intention being
 written: setting a terminus tentative is accepted, and what rested on it
@@ -404,7 +405,7 @@ becomes unserved until it is grounded again.
 The walk passes through retired intentions. At a link to one retired as
 `superseded`, it continues at `superseded_by`; at a link to one retired any
 other way, it continues through that intention's own `serves`. Ending a
-recurring arrangement therefore leaves its pending instances grounded, to be
+recurring arrangement therefore leaves its remaining instances grounded, to be
 retired individually. A terminus grounds only while it is firm and unretired:
 a retired terminus grounds nothing, and a superseded one grounds through its
 successor. A terminus superseded by several grounds through each of them: the
@@ -454,39 +455,71 @@ in a record outside this format, since a terminus stays a sink. An early, uncert
 taken up to find out whether it is one's own, is an ordinary terminus, refined
 in the same way.
 
-**Recurring intentions and instances.** An intention with a `cadence` is a
-recurring intention; its window carries a calendar anchor for the cadence to
-expand within, and it generates instances: new intention objects carrying
-`instance-of`, an `occurrence`, a window whose calendar anchor is that
-occurrence and whose clock anchor is the recurring intention's, and the
-recurring intention's subject, duration, activity, location, and parties
-unless overridden. Instances are materialised by an explicit `generate`
-operation over `resolver.horizon`, the one planning horizon resolution also
-uses, and are written to disk immediately so that flags and
-acknowledgements have something to attach to. Generation is idempotent on
-`(recurring, occurrence)`. Retiring one instance skips one occasion; retiring
-the recurring intention ends the arrangement and leaves already-generated
+**Recurring intentions and occurrences.** An intention with a `cadence` is a
+recurring intention. Its window carries a calendar anchor with a start, and
+the cadence expands within it. Each granule the rule yields is an
+*occurrence*. An occurrence is computed whenever it is read and has no file
+and no id: it is identified by its recurring intention and the granule. Its
+window has that granule as its calendar anchor and the recurring intention's
+clock anchor, it has the recurring intention's subject, title, description,
+duration, activity, location and parties, and it is tentative. No read writes
+it. The occurrences in view are those whose window ends after now and starts
+within `resolver.horizon`, so one that runs past midnight is in view until it
+ends. A retired recurring intention has none.
+
+An occurrence becomes an *instance*, an ordinary intention carrying
+`instance-of` and `occurrence`, when someone acts on it: placing it, adopting
+a commitment for it, retiring it, editing it, firming it, acknowledging a flag
+that names it on either side, or referring to it from another object. The
+instance is written by that act, with its `source` and `timestamp`, and every
+rule governing the act applies. A refused act writes nothing, and nothing else
+writes an instance. An act may name any occurrence the rule yields, past or
+beyond the horizon, subject to the act's own rules. One naming a day the rule
+does not yield is refused, as is one naming an occurrence of a habit or of a
+retired recurring intention. An act on an occurrence that already has an
+instance applies to the instance.
+
+An instance stands in for its occurrence from then on, retired or not. So
+retiring one instance skips one occasion and it stays skipped, and moving
+Saturday's shop to Sunday leaves `occurrence` at Saturday and no second shop
+on the Saturday. An instance keeps the fields it was written with: editing the
+recurring intention reaches every occurrence nobody has acted on, and no
+instance. Retiring the recurring intention ends the arrangement and leaves any
 instances to be retired individually.
+
+An occurrence nobody acted on lapses when its window has passed. It leaves the
+view and nothing is written. The format does not say that it was done, or that
+it was missed. Retiring it afterwards as `fulfilled` or `abandoned` is an act
+like any other, and writes the instance. Listing a past range computes what
+the rule yields as it stands now, which is not a record of what was planned
+then.
+
+Under `intentions/0.1` and `intentions/0.2` every instance within the horizon
+is instead written to disk, by an explicit `generate` operation that
+resolution also runs before it ranks. It is idempotent on
+`(recurring, occurrence)`, skips a habit, and creates nothing where an
+instance exists, retired or not.
 
 **Habit.** A recurring intention practised long enough becomes habit: its
 context cues it, and it no longer needs a plan to happen. `habit: true` says
 so. It is admitted only on an intention carrying `cadence`, and only the
 person's own act sets it: a write that sets it is refused when its `source`
-carries a harness, and no policy authorises it. A harness may suggest it
-after a run of fulfilled instances. Clearing it reverts, and anyone may do
-that, since it only brings the plan back into view. A habit generates no
-instances. Those already generated are left as they are: an unplaced one is
-dormant while its recurring intention is a habit, so resolution refuses it,
+carries a harness, and no policy authorises it. A harness may suggest it after
+a run of fulfilled instances. Clearing it reverts, and anyone may do that,
+since it only brings the plan back into view. A habit has no occurrences.
+Instances already written are left as they are: an unplaced one is dormant
+while its recurring intention is a habit, so resolution refuses it,
 `unresolved` omits it, and consistency does not count it, while a placed one
 keeps its placement until the person retires it. Reverting wakes the dormant
-instances, and generation resumes. A habit is not retired, because nothing
-has ended. It stays active, and so stays grounded: when the person sets the
-terminus it serves tentative, the habit is unserved, which is how the format
-notices a habit that has outlived its reason. A habit reserves no time. One
-that holds a fixed hour is reflected in the person's availability, which no
-longer offers that hour. `habit` is admitted only under `intentions/0.2`. In
-a 0.1 workspace a write that sets it is refused, naming `migrate`, and one
-that arrives by merge is hashed and treated as absent.
+instances and brings every other occurrence back into view. A habit is not
+retired, because nothing has ended. It stays active, and so stays grounded:
+when the person sets the terminus it serves tentative, the habit is unserved,
+which is how the format notices a habit that has outlived its reason. A habit
+reserves no time. One that holds a fixed hour is reflected in the person's
+availability, which no longer offers that hour. `habit` is admitted from
+`intentions/0.2` on. In a 0.1 workspace a write that sets it is refused,
+naming `migrate`, and one that arrives by merge is hashed and treated as
+absent.
 
 **Policies.** A policy is a terminus carrying `auto_select` or `auto_firm`,
 each a condition with terms `max_duration` and `stability`. A condition is
@@ -552,10 +585,10 @@ availability is supply, not occupation, and publishing it for others to book
 is federation (see [Status](#status)).
 
 **Scheduling projection:** `subject`, `duration`, `window`, `stability`,
-`activity`, `location`, `parties`, `serves`, `cadence`, `habit`,
-`occurrence`, `placement`, `retired.kind`. Neither `version`, `firmed_under`
-nor `external` is in it: a hold mirrors the placement, which is already
-hashed, so writing or moving one changes no version. `habit` is in it only under `intentions/0.2` (see
+`activity`, `location`, `parties`, `serves`, `cadence`, `habit`, `occurrence`,
+`placement`, `retired.kind`. Neither `version`, `firmed_under` nor `external`
+is in it: a hold mirrors the placement, which is already hashed, so writing or
+moving one changes no version. `habit` is in it from `intentions/0.2` on (see
 Versioning); the 0.1 projection is the same list without it.
 
 ### `AVAILABILITY`
@@ -1080,8 +1113,11 @@ admitted, because time of day belongs to the window's clock anchor. An object
 carrying `cadence` has a window with a calendar anchor, and the rule expands
 from a seed: the first local day of that anchor's lower bound, or, when the
 bound is open (`../X`), the first day of the horizon the caller supplies.
+Under `intentions/0.3` an intention carrying `cadence` may not have an open
+lower bound, because its occurrences would then depend on when they were
+computed; an availability still may.
 `WKST` defaults to `MO` unless the rule says otherwise. Cadence expresses only
-a generating pattern. `RDATE`, `EXDATE`, and `RECURRENCE-ID`
+a repeating pattern. `RDATE`, `EXDATE`, and `RECURRENCE-ID`
 are never used: a skipped occurrence is a retired instance.
 
 #### `PLACEMENT`
@@ -1145,9 +1181,9 @@ INTENTION      what a person means to do — no other party
                  ← duration, window: how long, within what bounds
                  ← serves[]: in-order-to → other intentions
                              for-the-sake-of → a terminus
-                             instance-of → the recurring intention that generated it
-                 ← cadence: makes it recurring; instances are generated from it
-                 ← habit: held as habit; no instances, the reason stays live
+                             instance-of → the recurring intention it is an occurrence of
+                 ← cadence: makes it recurring; occurrences are computed from it
+                 ← habit: held as habit; no occurrences, the reason stays live
                  → placement: written by RESOLUTION
                  ← external.uid: its calendar hold, when it has no parties
 
@@ -1174,7 +1210,7 @@ records        RESOLUTION      standalone — relates intention, placement, disp
          │ in-order-to
          ▼
    int: board pack out by 2026-W38            int: weekly 1:1 with Priya (recurring)
-         │ in-order-to                              │ generates
+         │ in-order-to                              │ occurs
          ▼                                          ▼
    int: run the finance function well      int: 1:1, occurrence 2026-09-15
          │ for-the-sake-of                          │ instance-of (back to recurring)
@@ -1198,7 +1234,7 @@ are sinks by definition, which removes the most likely accidental cycle.
 ```
   INTENTION (duration + window, no placement)
        │
-       │  generate: instances of recurring intentions over the horizon
+       │  or an occurrence computed from a recurring intention, with no file
        ▼
   RESOLUTION operation — a function of workspace, intentions.yaml, now
        │  range:  [max(window start, now), min(window end, now + horizon)]
@@ -1225,6 +1261,7 @@ are sinks by definition, which removes the most likely accidental cycle.
        ▼
   selection — a recorded act (person, or a policy the person holds)
        │
+       ├──▶ for an occurrence: the instance written first
        ├──▶ intention.placement written (replacing cancels a live commitment)
        ├──▶ RESOLUTION record written (selector, displaced, supply, presumed)
        └──▶ if parties: COMMITMENT created, everyone tentative
@@ -1235,7 +1272,11 @@ carries a `cycle` flag, has a relational anchor whose target is unplaced, is
 a dormant instance of a habit, or is already placed and the caller did not
 ask to replace. A window that has
 passed, or starts beyond the horizon, yields no candidates and a reason;
-nothing before now is ever offered.
+nothing before now is ever offered. It accepts an occurrence on the same terms
+as an unplaced instance and writes nothing for it, and refuses one the rule
+does not yield or whose recurring intention is retired or a habit. Selecting
+for an occurrence writes the instance, its placement, the record and any
+commitment as one act.
 
 **A party the workspace does not track.** A workspace holds the capacity of
 the people it is for, and mostly cannot hold anyone else's. It tracks a party
@@ -1270,8 +1311,8 @@ Displaced objects are listed and flagged,
 never changed.
 
 Which intentions still await a placement, and why, is a listing rather than
-an operation on any object: a dry resolution of every unplaced intention that
-could take one, reporting whether it is ready, blocked on a relational target,
+an operation on any object: a dry resolution of every unplaced intention, and
+every occurrence in view, that could take one, reporting whether it is ready, blocked on a relational target,
 without candidates, incomplete, or unresolvable. The reference tool set names
 it `unresolved`. It is the inventory of what the person is still carrying
 without a plan, and a session that shrinks it has done the format's work.
@@ -1373,6 +1414,13 @@ never an impossibility judgement. An imported meeting at a place the person
 will not be is a different fact, expressible only once presence is modelled,
 and would be its own kind.
 
+An occurrence in view is checked wherever an unplaced intention is. A flag
+identifies it by its recurring intention and `occurrence` in place of an id,
+and its version is the hash it would have if written unchanged. Acknowledging
+a flag that names an occurrence, on either side, writes the instance in the
+same act, so that the acknowledgement names an id. Writing it unchanged lapses
+nothing.
+
 A flag carries `kind`, `subject` (the object it is reported on),
 `counterpart` (the other object, where there is one), `counterpart_version`
 (the counterpart's projection hash at check time), and a human-readable
@@ -1441,8 +1489,10 @@ validation warns when the written value disagrees or is missing.
 Projection field sets are frozen per format version, from the moment any
 implementation writes the version string into a file, not from any
 declaration. `window.clock` and `transparent` joined the 0.1 projection
-before any file carried the string. `intentions/0.2` hashes exactly the
-fields this document enumerates, and a change to any projection is a new
+before any file carried the string. `intentions/0.2` and `intentions/0.3`
+hash exactly the fields this document enumerates: 0.3 changes no projection,
+so no version moves between them and hashes written under either compare. A
+change to any projection is a new
 format version, with one named exception. `habit` joined the 0.2 projection
 after files carried `intentions/0.2`. It was admitted because it is optional
 and omitted at its default, so no existing hash moved. The cost falls on
@@ -1451,27 +1501,50 @@ object carrying `habit: true`, and they keep generating its instances. No
 other field joins a frozen projection this way, including another field
 omitted at its default; every further change is a new format version. A
 stored `counterpart_version` therefore stays comparable between readers that
-know the same format version and agree on its admitted fields.
+know the same format version and agree on its admitted fields, and between
+0.2 and 0.3.
+
+A rule this text states as holding under `intentions/0.2` holds under
+`intentions/0.3` unless it says otherwise.
 
 ### Migration
 
-A workspace moves from `intentions/0.1` to `intentions/0.2` only by an
-explicit `migrate` operation, the person's act. A 0.2 reader accepts a 0.1
-workspace as it is, reading and writing it under the 0.1 rules and shapes
-until then, and refuses a workspace whose `format` names a version it does
-not implement, naming both. The 0.1 rules apply only where 0.2 changed a
-projection or a refusal; every other rule of this text applies to a 0.1
-workspace the moment a 0.2 implementation writes it. Migration rewrites each commitment's `origin`
-from the 0.1 union shape to `origin: resolution` with a sibling `resolution`,
-or `origin: import`; renames `duration` to `capacity` and `conditional` to
-`activities` on every availability; recomputes every version under 0.2;
-rewrites `counterpart_version` on every acknowledgement whose counterpart's
-version changed only because of the migration, so that no acknowledgement
-lapses for a change in shape; regenerates the index; and rewrites `format`.
-Nothing else changes: no id, no field a person wrote, no `source`, no
-`timestamp`, no `retired` record. Migration refuses to rewrite `format` while
-any intention is unserved under the 0.2 rule, naming them, so the walk up to
-termini happens before the refusal applies.
+**From 0.1 to 0.2.** A workspace moves from `intentions/0.1` to
+`intentions/0.2` only by an explicit `migrate` operation, the person's act. A
+0.2 reader accepts a 0.1 workspace as it is, reading and writing it under the
+0.1 rules and shapes until then, and refuses a workspace whose `format` names
+a version it does not implement, naming both. The 0.1 rules apply only where
+0.2 changed a projection or a refusal; every other rule of this text applies
+to a 0.1 workspace the moment a 0.2 implementation writes it. Migration
+rewrites each commitment's `origin` from the 0.1 union shape to `origin:
+resolution` with a sibling `resolution`, or `origin: import`; renames
+`duration` to `capacity` and `conditional` to `activities` on every
+availability; recomputes every version under 0.2; rewrites
+`counterpart_version` on every acknowledgement whose counterpart's version
+changed only because of the migration, so that no acknowledgement lapses for a
+change in shape; regenerates the index; and rewrites `format`. Nothing else
+changes: no id, no field a person wrote, no `source`, no `timestamp`, no
+`retired` record. Migration refuses to rewrite `format` while any intention is
+unserved under the 0.2 rule, naming them, so the walk up to termini happens
+before the refusal applies.
+
+**From 0.2 to 0.3.** This too is only by `migrate`, the person's act. Until
+then a 0.3 reader applies the 0.2 rules for generating instances and for the
+cadence seed. A 0.1 workspace meets the conditions above first, and an
+implementation may do both in one act. Migration rewrites `format` and
+regenerates the index, and by default changes nothing else. It is refused
+while any unretired recurring intention has a window open at the start, naming
+each; the fix is a start date.
+
+A 0.2 workspace may hold many instances that say nothing beyond their rule.
+When the person asks for it, and only then, migration also deletes them. An
+instance qualifies when it is unretired, has no `placement`, `external` or
+acknowledgement, no other object refers to it, its unretired recurring
+intention still yields its `occurrence`, and every field other than `id`,
+`version`, `source` and `timestamp` equals the occurrence's. Migration lists
+them before deleting, says when the workspace is not under version control,
+and reports how many instances it kept. No other operation deletes an object's
+file.
 
 ---
 
@@ -1503,16 +1576,18 @@ termini happens before the refusal applies.
 One object per file, in a directory named for its type. Objects are mutable
 files edited in place: a window narrowing from `2026-09` to a concrete
 placement is the same intention becoming definite, not a new one. History is
-git's. Retirement appends; nothing is ever deleted.
+git's. Retirement appends, and nothing is deleted, with one exception: instances
+that say nothing beyond their rule, on request, when migrating to 0.3 (see
+Migration).
 
 ### `intentions.yaml`
 
 ```yaml
-format: intentions/0.2
+format: intentions/0.3
 hash: sha256
 resolver:
   timezone: Australia/Melbourne
-  horizon: P4W                                # planning horizon: resolution and generation
+  horizon: P4W                                # planning horizon: resolution and occurrences
   hemisphere: south                           # optional; north when absent
   step: PT15M                                 # optional; candidate grid
   scope: personal                             # optional; visibility ceiling
@@ -1529,11 +1604,11 @@ calendar:                                     # optional
 ```
 
 `resolver.horizon` is the one planning horizon: how far ahead resolution
-offers candidates and how far ahead instances are generated. `resolver.step`
+offers candidates and how far ahead occurrences are in view. `resolver.step`
 is the grid candidate starts lie on, aligned to each supply interval's start.
 `resolver.scope` is a ceiling on what shared availability a resolver may see.
 `resolver.hemisphere` resolves the neutral EDTF season codes and nothing
-else. There is no week-start setting, and no separate generation horizon:
+else. There is no week-start setting, and no separate horizon for occurrences:
 weeks are ISO weeks, and a reader that finds `resolver.week_start` or
 `generation.horizon` in an older file ignores it and reports it at info
 level. `defaults.subject` is optional. When present it is applied to any
@@ -1581,7 +1656,8 @@ duplicate active instances for one occurrence, an intention or availability
 with no author, `firm` on an intention whose `source` carries a harness and
 which has no `firmed_under`, `firmed_under` naming anything but an active, firm
 policy of the subject, `auto_select` or `auto_firm` on an intention that is not
-a terminus, `cadence` on an object whose window has no calendar anchor, `habit`
+a terminus, `cadence` on an object whose window has no calendar anchor, under
+`intentions/0.3` `cadence` on an unretired intention whose window is open at the start, `habit`
 on an intention without `cadence`, `habit` in an `intentions/0.1` workspace
 (the fix is `migrate`), a sub-day RRULE part in `cadence`, a
 fractional duration on an all-day placement, `firmed_under` on a terminus, a
@@ -1597,8 +1673,8 @@ with no `placement` or with `parties`, two intentions carrying the same
 one of its parties, or that has `parties`, or that carries `external`, two
 unretired commitments naming one intention, a zone suffix on a placement
 `start` that is not a bare IANA name, the critical flag on one, and a zone
-suffix on a calendar day or on any datetime but a placement's `start`; and, under
-`intentions/0.2`, an intention that reaches no firm terminus of its own
+suffix on a calendar day or on any datetime but a placement's `start`; and, from
+`intentions/0.2` on, an intention that reaches no firm terminus of its own
 subject, named with the fix, which under `intentions/0.1` is a warning. It
 reports at warning level an unretired intention with an `in-order-to` or
 `instance-of` link to an intention retired as `abandoned`, naming the end; a
@@ -1612,7 +1688,9 @@ intention's, naming both, with adopting again as the fix; a placement whose
 offset differs from the one its zone gives at that instant, naming both
 offsets, with re-selection as the fix; and a zone the reader's time-zone
 database does not know, naming it; and at info level a
-terminus that is still tentative, as a draft, an unretired intention whose
+terminus that is still tentative, as a draft, under `intentions/0.3` an
+unretired instance whose unretired recurring intention no longer yields its
+`occurrence`, naming both, since the occasion may now be planned twice, an unretired intention whose
 `serves` reaches, through supersession, a terminus superseded by several,
 naming the intention, that terminus and its successors, with re-pointing to
 the one or ones it is for as the fix, an imported commitment directed
@@ -1669,7 +1747,7 @@ about. A workspace's first act is a terminus, and a harness's first question
 is what the person means to keep doing, for its own sake. That is the right
 first question, and the cost of capture is the point: this format does not
 hold an intention the person cannot say the point of. An unserved intention is
-a warning under `intentions/0.1` and a refusal under `intentions/0.2`, and a
+a warning under `intentions/0.1` and a refusal from `intentions/0.2` on, and a
 terminus grounds nothing and authorises nothing until the person, by their own
 act, has made it firm. A want that has not earned a why is a desire, not an
 intention: it sits in the inbox with no standing until the person adopts it or
@@ -1711,8 +1789,9 @@ a git repository. The index is a cache of the files, never the reverse.
 ## Status
 
 v0.1 of this specification was declared on 2026-09-23 at the tag `v0.1`, the
-text the first implementation read and implements as `intentions/0.1`. This
-text is the `intentions/0.2` draft. The object and record types, identifier
+text the first implementation read and implements as `intentions/0.1`. v0.2
+was declared on 2027-01-01 at the tag `v0.2`. This text is the
+`intentions/0.3` draft. The object and record types, identifier
 format, field sets and canonical order, the projection and its hashing, the
 serves graph and its roles, the WINDOW anchor forms and their admitted
 vocabularies, the resolution ranking and the flag kinds are believed settled
@@ -1750,6 +1829,14 @@ shared workspace must be upgraded before a writer emits one. A reader that
 predates a terminus superseded by several expects a single id in
 `superseded_by` and may reject the list or misread it, so every reader of a
 shared workspace must be upgraded before anyone splits a terminus.
+
+0.3 breaks workspaces in two ways. An occurrence has no file until someone
+acts on it, so `generate` is refused, and anything that counted or read
+instance files finds only the ones that say something. And a recurring
+intention must have a start. No projection changes. A 0.2 reader refuses a 0.3
+workspace, as it must: its next resolution would write every occurrence back
+to disk. So every reader of a shared workspace must be upgraded before anyone
+migrates it. No implementation reads 0.3 yet.
 
 The text now says it stands alone (see [Conformance](#conformance)). This
 changes no file and no behaviour: `reference` was never resolved, and every
@@ -1808,7 +1895,9 @@ implementation MAY expose its operations under other names; one that exposes
 a name listed here SHALL keep that tool's semantics and accept its parameters
 as stated, so that skills and prompts transfer. The set is what
 [intentions-cli](https://github.com/nodelogicau/intentions-cli) v0.11.0
-exposes over MCP, verified against the binary rather than its documentation.
+exposes over MCP, verified against the binary rather than its documentation,
+except `occurrences`, occurrence addresses and `prune`, which 0.3 adds and no
+implementation exposes yet.
 
 Parameters are typed after this specification's own structures. A `window` is
 `{calendar, clock, relative: {target, relation, gap: {min, max}}}` with every
@@ -1818,6 +1907,13 @@ identifiers are the prefixed ids defined above. A parameter marked `?` is
 optional. A tool's result is the same JSON as the implementation's
 non-interactive output for the verb, and its shape is the implementation's.
 Every refusal a verb makes, the tool makes.
+
+Under `intentions/0.3`, a tool that takes an intention's id to act on, resolve,
+show or refer to also accepts an *occurrence address*,
+`<recurring id>@<occurrence>`, such as
+`int_01a06d10-4c2e-7a91-b3f0-2d8e1a7c5b44@2026-09-15`. A write through an
+address returns the id of the instance it wrote or acted on. An address is
+never written to a file.
 
 **Desire.**
 
@@ -1839,7 +1935,7 @@ Every refusal a verb makes, the tool makes.
 | `intention_firm` | `id`, `policy?`, `source?` | Set stability to firm; a harness must name a policy. |
 | `intention_retire` | `id`, `kind`, `reason?`, `source?`, `superseded_by?`, `timestamp?` | Append a retired record with a kind. On a terminus `superseded_by` may be a list. |
 | `intention_show` | `id`, `now?` | One intention with its version, its resolved serves targets and its flags. |
-| `intention_list` | `subject?`, `activity?`, `instances_of?`, `placed?`, `recurring?`, `retired?`, `stability?`, `unplaced?` | Active intentions, filtered. |
+| `intention_list` | `subject?`, `activity?`, `instances_of?`, `placed?`, `recurring?`, `retired?`, `stability?`, `unplaced?` | Active intentions that have files, filtered. |
 
 **Availability.**
 
@@ -1866,7 +1962,8 @@ Every refusal a verb makes, the tool makes.
 
 | Tool | Parameters | Does |
 |---|---|---|
-| `generate` | `horizon?`, `now?`, `recurring?`, `source?` | Materialise instances of recurring intentions over the horizon. |
+| `occurrences` | `from?`, `to?`, `now?`, `recurring?` | What recurring intentions yield, with the instance's id where there is one; writes nothing. |
+| `generate` | `horizon?`, `now?`, `recurring?`, `source?` | 0.1 and 0.2 workspaces only: write the instances within the horizon. Refused under 0.3, naming `occurrences`. |
 | `resolve` | `id`, `limit?`, `now?`, `scope?`, `source?`, `step?` | Rank candidate placements, each `start` carrying the zone resolved in; writes nothing. |
 | `select` | `id`, `candidate?`, `policy?`, `now?`, `replace?`, `scope?`, `source?` | The recorded act: the RESOLUTION record, the placement, a commitment when parties are involved. |
 | `unresolved` | `subject?`, `now?`, `scope?` | What still awaits a placement, and why; writes nothing. |
@@ -1885,7 +1982,7 @@ Every refusal a verb makes, the tool makes.
 | `bounds` | `id?`, `calendar?`, `clock?`, `hemisphere?`, `now?`, `timezone?` | Clock-time bounds of a window; writes nothing. |
 | `validate` | — | Check the whole workspace. |
 | `workspace_status` | — | Where the server is bound and what the workspace holds. |
-| `migrate` | — | Move a 0.1 workspace to 0.2: rewrite shapes and names, recompute versions, carry acknowledgements across, refuse while any intention is unserved. |
+| `migrate` | `prune?` | Move a workspace to 0.3. From 0.1: rewrite shapes and names, recompute versions, carry acknowledgements across, refuse while any intention is unserved. From 0.2: refuse while a recurring intention has no start; with `prune`, delete instances that say nothing beyond their rule. |
 
 Eight of these carry the format's rules into a tool call, and an
 implementation that exposes their names SHALL keep them:
@@ -1919,7 +2016,9 @@ implementation that exposes their names SHALL keep them:
   nothing infers a status: the tool records what the person said.
 - **`unresolved` lists what still awaits a placement, and why.** Every
   unretired, unplaced intention that could take a placement, neither a
-  terminus, a recurring intention, nor a dormant instance of a habit, with a status from a dry resolution:
+  terminus, a recurring intention, nor a dormant instance of a habit, and
+  under `intentions/0.3` every occurrence in view, by its address, each with a
+  status from a dry resolution:
   `ready` with the candidate count and best rank, `blocked` on a relational
   target without a placement, `no_candidates` with the resolver's reason,
   `incomplete` when duration or window is missing, or `unresolvable`. It is

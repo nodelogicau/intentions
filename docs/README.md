@@ -85,6 +85,9 @@ rewritten. Nothing a person wrote moved, no acknowledgement lapsed, and no
 candidate changed: `resolve` on every intention produced identical output
 before and after.
 
+It stays at `intentions/0.2` until intentions-cli can migrate it. It holds no
+recurring intention, so `intentions/0.3` changes nothing in it but `format`.
+
 ## Regenerating the proof figure
 
 The figure in the proof section is a static SVG rendered from the binary's
