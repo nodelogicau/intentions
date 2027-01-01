@@ -1835,12 +1835,15 @@ serves graph and its roles, the WINDOW anchor forms and their admitted
 vocabularies, the resolution ranking and the flag kinds are believed settled
 and are backed by a reasoning chain in a companion knowledge workspace. A
 first implementation, [intentions-cli](https://github.com/nodelogicau/intentions-cli)
-(now v0.21.0), has been written from this text and has raised thirty-two
+(now v0.21.0), has been written from this text and has raised thirty-three
 issues where it was ambiguous or silent, recorded in its
 [SPEC-FEEDBACK.md](https://github.com/nodelogicau/intentions-cli/blob/main/SPEC-FEEDBACK.md).
 Thirty-one are settled in the text as it now stands, five of them
-differently from what the implementation chose; the last, on re-importing one
-occurrence of a recurring event, is open. 0.2 breaks files in four
+differently from what the implementation chose. Two are open:
+[#52](https://github.com/nodelogicau/intentions/issues/52), on re-importing one
+occurrence of a recurring event, and
+[#53](https://github.com/nodelogicau/intentions/issues/53), on which instances
+migration may delete. 0.2 breaks files in four
 ways, each deferred to it by the text: a commitment's `origin` is a plain
 value with a sibling `resolution`; availability's `duration` is `capacity`
 and its `conditional` is `activities`; and an intention that reaches no firm
